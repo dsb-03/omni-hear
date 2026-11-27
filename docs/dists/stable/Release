@@ -1,24 +1,24 @@
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Sun, 08 Nov 2026 18:10:49 +0000
+Date: Fri, 27 Nov 2026 06:39:43 +0000
 Description: omnihear APT repository
 Label: omnihear
 Origin: omnihear
 Suite: stable
 MD5Sum:
- de6804cd0971dc0072cc8854ffa35597              177 Release
- 5af67bdd8736255c4c0e182abff76700            17927 main/binary-amd64/Packages
- c8852ccc93ca69e1a02ba92b25652954             2877 main/binary-amd64/Packages.gz
+ 62d9ab97e59c8b5504a173cc843c675b              177 Release
+ e26ab79bce6952b205ac7c2cb575444d            18990 main/binary-amd64/Packages
+ 4b4d16398742286d2df26617ea864084             2988 main/binary-amd64/Packages.gz
 SHA1:
- 8a2383f5867afc07eb68ea3dbac4ee0e89dc1324              177 Release
- f451ed74b30c0cb3c9485a95a85806cc0211bcb1            17927 main/binary-amd64/Packages
- 015454be67f97b3d1f947a9d0c4518f18e09cbbe             2877 main/binary-amd64/Packages.gz
+ 56b1c9598eba634290f8145a54054129fd999547              177 Release
+ 722389c554d986b0ab360658ca4599e55fac379c            18990 main/binary-amd64/Packages
+ 6cd6a9f0fc4ee564fb2741becc58f922caf14e26             2988 main/binary-amd64/Packages.gz
 SHA256:
- 44e622eb4218cd326dd19074f5afb08580901d26b96d8d019ded42d667bb060c              177 Release
- 89b5862a3915a65b73c164ef0a5854622a137c1a8b54582c7a7ee69c8e4cd623            17927 main/binary-amd64/Packages
- 054545f9fa5dc86fe460e5a9557e669c8d4d8de8089410d1ebdf4c951673035f             2877 main/binary-amd64/Packages.gz
+ 889473df62af4689968eae486c613ebe0d9d98f31f16626710a4238588dd15b9              177 Release
+ 9a950229e5d5a9d24f46f8ed0c442f35c031cf85673f76b69e3ee80b3999a9ac            18990 main/binary-amd64/Packages
+ 0976344edcb00eedefd6f8068ea45ac1d03d15150eedd05fbbd7079cc403e678             2988 main/binary-amd64/Packages.gz
 SHA512:
- abefac710a22efc9c2ddf62ed5f218b0af342ebe1d60a63d0e83af3e220a82fe2b0dc56f8fe0b403cc0eaa3b080b04305f13f0b10f3235a75295dfcd6627b246              177 Release
- 459f00c572eb37b645b25917bbedbf87346fad53997bcae365c81794833001030a2e7cff75d83abf329afa6ee4fbb772e405e09c0d21176eb904a29fe89b6928            17927 main/binary-amd64/Packages
- e721a96172e5e874a2398b837f4d787ca007c6154ef3948bab918bb3f8b822c076a3e52f36dee25b0f49eb75e20ad44379f5e270c4942915465d968f149a6051             2877 main/binary-amd64/Packages.gz
+ 8be7b81e547aeb79f92f6cef80c57171d3c9c7595dc65b86f7d6e32f3ac05c5726f15bcca02779bec8c3483a5a08cebbc640d120356b76e5e80f4ad913dd0023              177 Release
+ e6ddf5a36dace93981b5bf5e1616712adca7c76e7a0c6ad95f6749f70789c11b36f306d4d40aa651dbc52f0ceaf5cc50f7095f8a248442474f002f29b4b68c45            18990 main/binary-amd64/Packages
+ ed1714ea59b3d17245ff4d9d58d63467260ea572b85f23c172377bf0200bb156c4e75e6ea59a84388b60340a5948894d0a87d44ef947005b0e903c1e82826c2f             2988 main/binary-amd64/Packages.gz
