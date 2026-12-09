@@ -11,6 +11,7 @@ from urllib.parse import urlparse, parse_qs
 
 from . import config as config_mod
 from . import personal as personal_mod
+from . import addons
 
 PAGE = """<!DOCTYPE html>
 <html lang="en">
@@ -1107,6 +1108,7 @@ kbd.keycap {
       <a href="#/settings" id="nav-settings">Settings</a>
       <a href="#/beta" id="nav-beta">Beta</a>
       <a href="#/welcome" id="nav-welcome">Setup</a>
+      __ADDON_NAV__
     </nav>
     <button id="theme-toggle" type="button" aria-label="Toggle Theme">
       <svg id="icon-moon" viewBox="0 0 24 24">
@@ -1419,6 +1421,7 @@ kbd.keycap {
       </div>
     </div>
   </section>
+  __ADDON_SCREENS__
 </div>
 
 
@@ -1473,6 +1476,14 @@ function hashParams() {
   const h = getHash();
   return new URLSearchParams(h.includes('?') ? h.slice(h.indexOf('?') + 1) : '');
 }
+// Addon screens (see omnihear/addons.py). An addon's script calls
+// registerAddonRoute('#/name', 'screen-name', onShow) once.
+const ADDON_ROUTES = [];
+function registerAddonRoute(prefix, screenId, onShow) {
+  ADDON_ROUTES.push({prefix, screenId, onShow});
+  const h = getHash();
+  if (h === prefix || h.startsWith(prefix + '/') || h.startsWith(prefix + '?')) route();
+}
 function route() {
   const h = getHash();
   const isDash = h === '#/' || h === '#';
@@ -1482,10 +1493,10 @@ function route() {
   const isBeta = h === '#/beta';
   const isPers = h === '#/personal';
   const isWelcome = h.startsWith('#/welcome');
-  ['dashboard','history','log','settings','personal','beta','welcome'].forEach(id => {
-    const el = document.getElementById('screen-' + id);
-    if (el) el.classList.remove('active');
-  });
+  document.querySelectorAll('section.screen').forEach(el => el.classList.remove('active'));
+  const addon = ADDON_ROUTES.find(r => h === r.prefix || h.startsWith(r.prefix + '/') || h.startsWith(r.prefix + '?'));
+  document.querySelectorAll('nav a[data-addon]').forEach(a =>
+    a.classList.toggle('active', !!addon && a.getAttribute('href') === addon.prefix));
   $('#nav-dashboard').classList.toggle('active', isDash);
   $('#nav-history').classList.toggle('active', isHist || isLog);
   $('#nav-settings').classList.toggle('active', isSett);
@@ -1493,6 +1504,11 @@ function route() {
   $('#nav-personal').classList.toggle('active', isPers);
   $('#nav-welcome').classList.toggle('active', isWelcome);
   if (!isWelcome) { wizStop(); wiz.step = 0; }  // leaving the wizard stops its polling
+  if (addon) {
+    document.getElementById(addon.screenId).classList.add('active');
+    addon.onShow(h);
+    return;
+  }
   if (isWelcome) {
     document.getElementById('screen-welcome').classList.add('active');
     wizShow(parseInt(hashParams().get('step') || '1', 10));
@@ -3081,6 +3097,7 @@ boot();
 setInterval(() => { if (!wiz.fast) loadStatus(); }, 1000);
 setInterval(() => { if (!isRecording) refreshCurrentScreen(); }, 8000);
 </script>
+__ADDON_SCRIPTS__
 </body>
 </html>
 """
@@ -3178,10 +3195,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return None
 
     def do_GET(self):
+        if addons.dispatch(self, "GET", self.server.server_address[1]):
+            return
         url = urlparse(self.path)
         qs = parse_qs(url.query)
         db = self.server.db
         if url.path in ("/", "/settings"):
+            parts = addons.page_parts()
             page = (PAGE
                     .replace("__KEY_NAMES__",
                              json.dumps(config_mod.KEY_DISPLAY_NAMES))
@@ -3197,7 +3217,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     .replace("__TYPE_METHODS__",
                              json.dumps(["auto", "pynput", "paste"]
                                         if sys.platform in ("win32", "darwin")
-                                        else list(config_mod.TYPE_METHODS))))
+                                        else list(config_mod.TYPE_METHODS)))
+                    .replace("__ADDON_NAV__", parts["nav"])
+                    .replace("__ADDON_SCREENS__", parts["screens"])
+                    .replace("__ADDON_SCRIPTS__", parts["script"]))
             # Anti-clickjacking: refuse to be framed by any page. The
             # _request_allowed() CSRF guard can't help here, since requests
             # made by a framed dashboard are same-origin. Only
@@ -3290,6 +3313,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._send(404, {"error": "not found"})
 
     def do_POST(self):
+        if addons.dispatch(self, "POST", self.server.server_address[1]):
+            return
         url = urlparse(self.path)
         if url.path == "/api/config":
             try:

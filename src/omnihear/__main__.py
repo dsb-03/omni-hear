@@ -222,6 +222,18 @@ def main():
     from . import cloud
     _threading.Thread(target=cloud.daily_ping, args=(cfg,), daemon=True).start()
 
+    # Optional addons (omnihear_addon_* packages, e.g. omnihear-meetings).
+    from . import addons
+    if cfg["dashboard"] and addons.load():
+        from .config import LANGUAGE_NAMES, config_path
+        from .db import db_path as default_db_path
+        addon_db = db.path if db is not None else default_db_path()
+        addons.start(addons.Context(
+            db_path=addon_db, data_dir=addon_db.parent,
+            config_dir=config_path().parent, venv_python=sys.executable,
+            port=cfg["dashboard_port"], cfg=cfg,
+            language_names=LANGUAGE_NAMES))
+
     if cfg["dashboard"]:
         from .dashboard import start_dashboard
         if start_dashboard(db, app.status, port=cfg["dashboard_port"],
