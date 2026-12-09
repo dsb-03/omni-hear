@@ -101,12 +101,23 @@ def post_allowed(headers, port: int) -> bool:
         None, f"http://127.0.0.1:{port}", f"http://localhost:{port}")
 
 
+def host_allowed(headers, port: int) -> bool:
+    """Refuse DNS-rebinding: only the loopback names (with or without the
+    port) may be the Host."""
+    host = (headers.get("Host") or "").lower()
+    return host in {h for n in ("127.0.0.1", "localhost", "[::1]")
+                    for h in (n, f"{n}:{port}")}
+
+
 def dispatch(handler, method: str, port: int) -> bool:
     """Serve the request if an addon owns its path. True if it was handled."""
     url = urlparse(handler.path)
     mod = route_for(url.path)
     if mod is None:
         return False
+    if not host_allowed(handler.headers, port):
+        handler._send(403, {"error": "forbidden"})
+        return True
     if method == "POST" and not post_allowed(handler.headers, port):
         handler._send(403, {"error": "forbidden"})
         return True
@@ -164,7 +175,7 @@ def _selftest() -> None:
     assert route_for("/api/demo/1/start") is mods[0]
     assert route_for("/api/demox") is None
     assert page_parts() == {"nav": "<a>demo</a>", "screens": "", "script": ""}
-    ok = {"Content-Type": "application/json"}
+    ok = {"Content-Type": "application/json", "Host": "127.0.0.1:4738"}
     assert post_allowed(ok, 4738)
     assert post_allowed({**ok, "Origin": "http://127.0.0.1:4738"}, 4738)
     assert post_allowed({**ok, "Origin": "http://localhost:4738"}, 4738)
@@ -183,8 +194,13 @@ def _selftest() -> None:
     assert dispatch(h, "POST", 4738) and h.calls == [("POST", "/api/demo/x")]
     h = H("/api/demo/x", {"Content-Type": "text/plain"})
     assert dispatch(h, "POST", 4738) and h.sent == [403] and not h.calls
-    h = H("/api/demo", {})
+    h = H("/api/demo", {"Host": "localhost"})
     assert dispatch(h, "GET", 4738) and h.calls == [("GET", "/api/demo")]
+    for bad in ("evil.example", "evil.example:4738", "127.0.0.1:1", ""):
+        h = H("/api/demo", {"Host": bad})
+        assert dispatch(h, "GET", 4738) and h.sent == [403] and not h.calls
+    h = H("/api/demo", {"Host": "[::1]:4738", "Content-Type": "application/json"})
+    assert dispatch(h, "POST", 4738) and h.calls
     assert not dispatch(H("/api/history", ok), "GET", 4738)
     print("addons selftest: ok")
 
