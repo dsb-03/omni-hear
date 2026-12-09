@@ -86,6 +86,14 @@ The dashboard also has a **Setup** tab, a first-run wizard that checks your
 setup, tests the hotkey and microphone live, and confirms a practice
 dictation lands. Every transcript in the dashboard has a **Copy** button.
 
+## Addons
+
+omnihear loads optional addons: separately installed packages named
+`omnihear_addon_*` in `/opt/omnihear`. An installed addon can add a dashboard
+tab. Restart omnihear after installing or removing one
+(`systemctl --user restart omnihear`). An addon built for a different addon
+API version is skipped and omnihear runs as usual.
+
 ## Running as a service
 
 ```bash
